@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Günlük Program</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Programım">
+<meta name="theme-color" content="#0f0f13">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #0f0f13;
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(255,100,50,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(100,150,255,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(50,200,150,0.04) 0%, transparent 60%);
+  animation: bgShift 12s ease-in-out infinite alternate;
+  z-index: 0; pointer-events: none;
+}
+
+@keyframes bgShift {
+  from { transform: translate(0,0) rotate(0deg); }
+  to   { transform: translate(2%,2%) rotate(3deg); }
+}
+
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px 60px;
+  position: relative; z-index: 1;
+}
+
+.header {
+  text-align: center;
+  padding: 28px 0 8px;
+  animation: fadeDown 0.6s ease both;
+}
+
+.header h1 {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 3rem;
+  letter-spacing: 3px;
+  background: linear-gradient(135deg, #ff6b35, #ffd700, #4ecdc4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+.header p {
+  color: rgba(255,255,255,0.35);
+  font-size: 0.78rem;
+  margin-top: 5px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+/* City selector */
+.city-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 6px;
+  animation: fadeUp 0.5s 0.05s ease both;
+  flex-wrap: wrap;
+}
+
+.city-bar label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.35);
+  white-space: nowrap;
+}
+
+.city-select {
+  flex: 1;
+  min-width: 120px;
+  background: rgba(255,255,255,0.06);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 50px;
+  color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 8px 16px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.city-select:focus { border-color: rgba(255,215,0,0.5); }
+.city-select option { background: #1a1a22; color: #fff; }
+
+.district-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.district-row label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.25);
+  white-space: nowrap;
+}
+
+.district-input {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  border-radius: 50px;
+  color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 7px 16px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.district-input::placeholder { color: rgba(255,255,255,0.2); font-weight: 600; }
+.district-input:focus { border-color: rgba(255,215,0,0.4); }
+
+.district-hint {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.18);
+  font-weight: 600;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+.prayer-status {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+  min-height: 18px;
+}
+
+.prayer-status.loaded { color: #4ecdc4; }
+.prayer-status.error  { color: #ff6b35; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0 0 18px;
+  animation: fadeUp 0.5s 0.1s ease both;
+}
+
+.stat {
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.stat-val {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.7rem;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,0.3);
+  margin-top: 3px;
+}
+
+.stat:nth-child(1) .stat-val { color: #ff6b35; }
+.stat:nth-child(2) .stat-val { color: #4ecdc4; }
+.stat:nth-child(3) .stat-val { color: #ffd700; }
+
+.day-selector {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  animation: fadeUp 0.5s 0.15s ease both;
+}
+.day-selector::-webkit-scrollbar { display: none; }
+
+.day-btn {
+  flex-shrink: 0;
+  padding: 9px 15px;
+  border-radius: 50px;
+  border: 2px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.45);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.22s;
+  position: relative;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.day-btn.sport::after {
+  content: '💪';
+  position: absolute;
+  top: -9px; right: -3px;
+  font-size: 0.68rem;
+}
+
+.day-btn:hover {
+  background: rgba(255,255,255,0.09);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.day-btn.active {
+  border-color: transparent;
+  color: #fff;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+}
+
+.day-btn[data-day="pzt"].active,
+.day-btn[data-day="car"].active,
+.day-btn[data-day="cum"].active,
+.day-btn[data-day="paz"].active {
+  background: linear-gradient(135deg, #ff6b35, #ff9a6c);
+}
+
+.day-btn[data-day="sal"].active { background: linear-gradient(135deg, #4ecdc4, #3db5ad); }
+.day-btn[data-day="per"].active { background: linear-gradient(135deg, #a78bfa, #7c5cbf); }
+.day-btn[data-day="cmt"].active { background: linear-gradient(135deg, #ffd700, #f0a500); color: #1a1a1a !important; }
+
+.sport-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 50px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin-bottom: 18px;
+  letter-spacing: 0.5px;
+}
+
+.sport-badge.spor {
+  background: rgba(255,107,53,0.12);
+  border: 1.5px solid rgba(255,107,53,0.35);
+  color: #ff8c55;
+}
+
+.sport-badge.dinlenme {
+  background: rgba(78,205,196,0.1);
+  border: 1.5px solid rgba(78,205,196,0.3);
+  color: #4ecdc4;
+}
+
+/* Timeline */
+.timeline { position: relative; }
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 29px; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.12), rgba(255,255,255,0.02));
+  border-radius: 2px;
+}
+
+.block {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 10px;
+  position: relative;
+  animation: fadeUp 0.35s ease both;
+}
+
+.block-dot {
+  flex-shrink: 0;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  margin-top: 13px;
+  margin-left: 20px;
+  position: relative; z-index: 1;
+  background: #0f0f13;
+  border: 2.5px solid;
+  transition: transform 0.2s;
+}
+
+.block:hover .block-dot { transform: scale(1.35); }
+
+.block-card {
+  flex: 1;
+  border-radius: 14px;
+  padding: 13px 14px 13px 14px;
+  border: 1.5px solid rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.04);
+  transition: all 0.22s;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+
+.block-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2.5px;
+  border-radius: 2px 2px 0 0;
+}
+
+.block-card:hover {
+  transform: translateX(5px);
+  border-color: rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.07);
+}
+
+.block-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.block-left { flex: 1; }
+
+.block-time {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.45;
+  margin-bottom: 3px;
+}
+
+.block-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin-bottom: 3px;
+  line-height: 1.2;
+}
+
+.block-desc {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.5;
+}
+
+.block-emoji {
+  font-size: 1.3rem;
+  opacity: 0.65;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Prayer pill inside card */
+.prayer-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.prayer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 50px;
+  background: rgba(255,215,0,0.1);
+  border: 1.5px solid rgba(255,215,0,0.25);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #ffd700;
+  letter-spacing: 0.3px;
+  animation: pillPop 0.4s ease both;
+}
+
+.prayer-pill .pill-icon { font-size: 0.85rem; }
+.prayer-pill .pill-name { }
+.prayer-pill .pill-time { opacity: 0.65; font-weight: 600; }
+.prayer-pill .pill-sep { opacity: 0.35; }
+
+@keyframes pillPop {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Category colors */
+.cat-uyku    .block-dot { border-color: #7c86ff; }
+.cat-uyku    .block-card::before { background: linear-gradient(90deg, #7c86ff, transparent); }
+.cat-uyku    .block-title { color: #9da4ff; }
+
+.cat-namaz   .block-dot { border-color: #4ecdc4; }
+.cat-namaz   .block-card::before { background: linear-gradient(90deg, #4ecdc4, transparent); }
+.cat-namaz   .block-title { color: #6eddd6; }
+
+.cat-sabah   .block-dot { border-color: #ffd700; }
+.cat-sabah   .block-card::before { background: linear-gradient(90deg, #ffd700, transparent); }
+.cat-sabah   .block-title { color: #ffe033; }
+
+.cat-is      .block-dot { border-color: #a78bfa; }
+.cat-is      .block-card::before { background: linear-gradient(90deg, #a78bfa, transparent); }
+.cat-is      .block-title { color: #bba4fb; }
+
+.cat-yemek   .block-dot { border-color: #ff8c55; }
+.cat-yemek   .block-card::before { background: linear-gradient(90deg, #ff8c55, transparent); }
+.cat-yemek   .block-title { color: #ffa070; }
+
+.cat-spor    .block-dot { border-color: #ff6b35; }
+.cat-spor    .block-card::before { background: linear-gradient(90deg, #ff6b35, transparent); }
+.cat-spor    .block-title { color: #ff8c55; }
+.cat-spor    .block-card { border-color: rgba(255,107,53,0.2); background: rgba(255,107,53,0.06); }
+
+.cat-dinlenme .block-dot { border-color: #4ecdc4; }
+.cat-dinlenme .block-card::before { background: linear-gradient(90deg, #4ecdc4, transparent); }
+.cat-dinlenme .block-title { color: #6eddd6; }
+
+.cat-rutin   .block-dot { border-color: #f472b6; }
+.cat-rutin   .block-card::before { background: linear-gradient(90deg, #f472b6, transparent); }
+.cat-rutin   .block-title { color: #f69ec8; }
+
+.tips {
+  margin-top: 22px;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.07);
+}
+
+.tips h3 {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 11px;
+}
+
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 7px;
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.6);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.tip-item:last-child { margin-bottom: 0; }
+
+.tip-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #ff6b35;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+/* Namaz vakitleri özet kutusu */
+.prayer-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 0 0 18px;
+  animation: fadeUp 0.5s 0.2s ease both;
+}
+
+.prayer-item {
+  background: rgba(255,215,0,0.05);
+  border: 1.5px solid rgba(255,215,0,0.12);
+  border-radius: 12px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.prayer-item-name {
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255,215,0,0.5);
+  margin-bottom: 3px;
+}
+
+.prayer-item-time {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.1rem;
+  color: #ffd700;
+  letter-spacing: 1px;
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid rgba(78,205,196,0.3);
+  border-top-color: #4ecdc4;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Günlük Program</h1>
+    <p>Kişisel Performans Takvimi</p>
+  </div>
+
+  <!-- Şehir + İlçe seçici -->
+  <div class="city-bar">
+    <label>📍 Şehir</label>
+    <select class="city-select" id="citySelect" onchange="onCitySelectChange()">
+      <option value="Istanbul">İstanbul</option>
+      <option value="Ankara">Ankara</option>
+      <option value="Izmir">İzmir</option>
+      <option value="Bursa">Bursa</option>
+      <option value="Antalya">Antalya</option>
+      <option value="Adana">Adana</option>
+      <option value="Konya">Konya</option>
+      <option value="Gaziantep">Gaziantep</option>
+      <option value="Kayseri">Kayseri</option>
+      <option value="Mersin">Mersin</option>
+      <option value="Diyarbakir">Diyarbakır</option>
+      <option value="Trabzon">Trabzon</option>
+      <option value="Samsun">Samsun</option>
+      <option value="Eskisehir">Eskişehir</option>
+      <option value="Denizli">Denizli</option>
+      <option value="Malatya">Malatya</option>
+      <option value="Erzurum">Erzurum</option>
+    </select>
+  </div>
+  <div class="district-row">
+    <label>🏘️ İlçe</label>
+    <select class="city-select" id="districtSelect" onchange="onDistrictChange()" disabled>
+      <option value="">— Önce il seçin —</option>
+    </select>
+  </div>
+
+  <div class="prayer-status" id="prayerStatus">
+    <span class="loading-spinner"></span> Namaz vakitleri yükleniyor...
+  </div>
+
+  <!-- Namaz vakitleri özeti -->
+  <div class="prayer-summary" id="prayerSummary" style="display:none"></div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-val">4</div><div class="stat-label">Spor Günü</div></div>
+    <div class="stat"><div class="stat-val">3</div><div class="stat-label">Dinlenme</div></div>
+    <div class="stat"><div class="stat-val">7.5h</div><div class="stat-label">Uyku</div></div>
+  </div>
+
+  <div class="day-selector">
+    <button class="day-btn sport" data-day="pzt" onclick="setDay('pzt')">Pzt</button>
+    <button class="day-btn" data-day="sal" onclick="setDay('sal')">Sal</button>
+    <button class="day-btn sport" data-day="car" onclick="setDay('car')">Çar</button>
+    <button class="day-btn" data-day="per" onclick="setDay('per')">Per</button>
+    <button class="day-btn sport" data-day="cum" onclick="setDay('cum')">Cum</button>
+    <button class="day-btn" data-day="cmt" onclick="setDay('cmt')">Cmt</button>
+    <button class="day-btn sport" data-day="paz" onclick="setDay('paz')">Paz</button>
+  </div>
+
+  <div id="badge-area"></div>
+  <div id="timeline" class="timeline"></div>
+  <div id="tips-area"></div>
+
+</div>
+
+<script>
+const SPORT_DAYS = ['pzt','car','cum','paz'];
+
+// Program bloklarımız — her birinin timeRange'i var (hangi saatler arası)
+const S = [
+  {time:'06:00', timeRange:[6*60, 6*60+20],  title:'Sabah Namazı', desc:'Hızlıca kalk, namazını kıl — güne güçlü başla', emoji:'🕌', cat:'namaz'},
+  {time:'06:20', timeRange:[6*60+20, 8*60+20], title:'Tekrar Uyu', desc:'Kaliteli uyku için 2. tur — alarm 08:20\'ye', emoji:'😴', cat:'uyku'},
+  {time:'08:20', timeRange:[8*60+20, 8*60+40], title:'Uyan & Hazırlan', desc:'Hemen 1 büyük bardak su. Yüzünü yıka, dişlerini fırçala.', emoji:'🌅', cat:'sabah'},
+  {time:'08:40', timeRange:[8*60+40, 9*60],   title:'Kahvaltı', desc:'3 yumurta (omlet/haşlama) + 2 dilim tam buğday ekmek + domates/salatalık. Açmayı haftada 2-3\'e indir.', emoji:'🍳', cat:'yemek'},
+  {time:'09:00', timeRange:[9*60, 9*60+5],    title:'İşe Git', desc:'Yolda müzik veya podcast dinle', emoji:'🏃', cat:'is'},
+  {time:'09:00 – 18:30', timeRange:[9*60, 18*60+30], title:'İş', desc:'Uzun çalışma bloğu. Bol su iç, öğleni atlama.', emoji:'💼', cat:'is'},
+  {time:'13:00', timeRange:[13*60, 13*60+45], title:'Öğle Yemeği', desc:'Dürüm/döner + ayran. Yanına 1 meyve ekle. Pideyi haftada max 2\'ye indir.', emoji:'🥙', cat:'yemek'},
+  {time:'18:30', timeRange:[18*60+30, 19*60], title:'Eve Gel', desc:'Ayaklarını dinlendir ama uyuma — spor var!', emoji:'🏠', cat:'rutin'},
+  {time:'19:00', timeRange:[19*60, 19*60+30], title:'Pre-Workout Hazırlık', desc:'Thermo Carnitine 1 kapak iç. Hafif atıştır (muz veya 2-3 hurma). Çantanı hazırla.', emoji:'⚡', cat:'spor'},
+  {time:'19:30', timeRange:[19*60+30, 22*60+30], title:'SPORA GİT 🔴', desc:'HEDEF: En geç 21:30\'da içeride ol! Ağırlık antrenmanı + son 15 dk kardiyo ekle.', emoji:'🏋️', cat:'spor'},
+  {time:'22:30', timeRange:[22*60+30, 22*60+45], title:'Salon Kapanır', desc:'5 dk esneme yap. Soğuma hareketi atlatma.', emoji:'🚪', cat:'spor'},
+  {time:'22:45', timeRange:[22*60+45, 23*60], title:'Eve Dön & Duş', desc:'Hemen duş al — kasların toparlanması için önemli', emoji:'🚿', cat:'rutin'},
+  {time:'23:00', timeRange:[23*60, 23*60+30], title:'Antrenman Sonrası Yemek', desc:'3 yumurta + 1 kase yoğurt veya annenin yaptığı yemek. Protein şart — gece yemeksiz yatma!', emoji:'🍽️', cat:'yemek'},
+  {time:'23:30', timeRange:[23*60+30, 24*60], title:'Telefonu Bırak & Uyu', desc:'En az 20 dk ekransız. Büyüme hormonu uykuda salgılanır.', emoji:'🌙', cat:'rutin'},
+];
+
+const R = [
+  {time:'06:00', timeRange:[6*60, 6*60+20],  title:'Sabah Namazı', desc:'Hızlıca kalk, namazını kıl', emoji:'🕌', cat:'namaz'},
+  {time:'06:20', timeRange:[6*60+20, 8*60+20], title:'Tekrar Uyu', desc:'Dinlenme günü — bugün daha uzun uyuyabilirsin', emoji:'😴', cat:'uyku'},
+  {time:'08:20', timeRange:[8*60+20, 8*60+40], title:'Uyan & Hazırlan', desc:'1 büyük bardak su. Yüz yıka, dişleri fırçala.', emoji:'🌅', cat:'sabah'},
+  {time:'08:40', timeRange:[8*60+40, 9*60],   title:'Kahvaltı', desc:'3 yumurta + 2 dilim tam buğday ekmek + domates/salatalık. Bugün kaslar dinleniyor, protein önemli.', emoji:'🍳', cat:'yemek'},
+  {time:'09:00', timeRange:[9*60, 18*60+30],  title:'İş', desc:'Bugün vücudun tamir günü. Bol su iç.', emoji:'💼', cat:'is'},
+  {time:'13:00', timeRange:[13*60, 13*60+45], title:'Öğle Yemeği', desc:'Döner/dürüm + ayran + 1 meyve. Dinlenme günü kaloriye dikkat.', emoji:'🥙', cat:'yemek'},
+  {time:'18:30', timeRange:[18*60+30, 19*60+30], title:'Eve Gel', desc:'20-30 dk hafif yürüyüş yap — kasları toparlıyor', emoji:'🚶', cat:'dinlenme'},
+  {time:'19:30', timeRange:[19*60+30, 20*60+30], title:'Akşam Yemeği', desc:'Annenin yemeği varsa ye. Sevmiyorsan üstüne 2 yumurta ekle — yemek atlama!', emoji:'🍽️', cat:'yemek'},
+  {time:'20:30', timeRange:[20*60+30, 23*60],  title:'Serbest Zaman', desc:'Oyun, dizi, müzik — gece 23:00\'dan sonra telefonu bırak', emoji:'🎮', cat:'dinlenme'},
+  {time:'23:00', timeRange:[23*60, 23*60+30], title:'Yarına Hazırlık', desc:'Spor çantanı kontrol et. Thermo Carnitine\'i gör. Uyku saatine dikkat.', emoji:'📋', cat:'rutin'},
+  {time:'23:30', timeRange:[23*60+30, 24*60], title:'Uyku', desc:'Erken yat — vücudun kaslarını tamir etmesi için uzun uykuya ihtiyacı var', emoji:'💤', cat:'uyku'},
+];
+
+const SPORT_TIPS = [
+  '💧 Spor günü en az 3 litre su iç',
+  '🏋️ Salona geç kalıyorsan — koş, yürüme',
+  '⚡ Thermo Carnitine spora 20-30 dk önce',
+  '🍗 Spor sonrası mutlaka protein al',
+  '📵 Yatmadan 20 dk önce telefonu bırak',
+];
+
+const REST_TIPS = [
+  '💧 Bugün 2.5 litre su iç',
+  '😴 Kasların bugün tamir oluyor — uyku kalitesi kritik',
+  '🥗 Temiz beslen — dinlenme günü fazla kalori alma',
+  '🚶 Hafif yürüyüş toparlanmayı hızlandırır',
+  '📅 Yarın spor varsa çantanı bugün hazırla',
+];
+
+const DAYS = {pzt:'Pazartesi',sal:'Salı',car:'Çarşamba',per:'Perşembe',cum:'Cuma',cmt:'Cumartesi',paz:'Pazar'};
+
+// Namaz adları ve hangi vakit hangi sonrakiyle biter
+// sabah -> güneş (imsak → sabah sonu → öğle → ikindi → akşam → yatsı → gece yarısı)
+const PRAYER_NAMES = ['İmsak','Güneş','Öğle','İkindi','Akşam','Yatsı'];
+const PRAYER_KEYS  = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+const PRAYER_ICONS = ['🌙','🌅','☀️','🌤️','🌇','🌃'];
+// Sıradaki namazın başlamasıyla biter (gösterilecek kılınabilir pencere)
+// İmsak → Güneş'e kadar, Güneş → Öğle'ye kadar, vb.
+// Ama biz yalnızca 5 vakti göstereceğiz (İmsak hariç değil ama Güneş'i atlayabiliriz)
+// Kullanıcı 5 vakit kılıyor: Sabah(fajr), Öğle, İkindi, Akşam, Yatsı
+const FIVE_PRAYERS = [
+  { key:'Fajr',    name:'Sabah',   nextKey:'Sunrise', icon:'🌙' },
+  { key:'Dhuhr',   name:'Öğle',    nextKey:'Asr',     icon:'☀️' },
+  { key:'Asr',     name:'İkindi',  nextKey:'Maghrib', icon:'🌤️' },
+  { key:'Maghrib', name:'Akşam',   nextKey:'Isha',    icon:'🌇' },
+  { key:'Isha',    name:'Yatsı',   nextKey:'Fajr',    icon:'🌃' }, // Gece yarısına kadar (veya +90dk)
+];
+
+let prayerTimes = null; // { Fajr: "05:12", Dhuhr: "13:04", ... }
+let currentDay = 'pzt';
+
+// API'den namaz vakitlerini çek
+async function fetchPrayerTimes(city, district) {
+  const status = document.getElementById('prayerStatus');
+  status.className = 'prayer-status';
+  status.innerHTML = '<span class="loading-spinner"></span> Namaz vakitleri yükleniyor...';
+
+  try {
+    const today = new Date();
+    const dd = String(today.getDate()).padStart(2,'0');
+    const mm = String(today.getMonth()+1).padStart(2,'0');
+    const yyyy = today.getFullYear();
+
+    // İlçe girilmişse onu kullan, yoksa şehir
+    const location = (district && district.length > 1) ? district : city;
+    const url = `https://api.aladhan.com/v1/timingsByCity/${dd}-${mm}-${yyyy}?city=${encodeURIComponent(location)}&country=Turkey&method=13`;
+
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (data.code === 200) {
+      prayerTimes = data.data.timings;
+      const label = (district && district.length > 1) ? `${district} / ${city}` : city;
+      status.className = 'prayer-status loaded';
+      status.textContent = `✓ ${label} için namaz vakitleri yüklendi`;
+      renderPrayerSummary();
+      renderDay(currentDay);
+    } else {
+      throw new Error('API hatası');
+    }
+  } catch(e) {
+    status.className = 'prayer-status error';
+    status.textContent = '⚠️ Namaz vakitleri yüklenemedi — ilçe adını kontrol et';
+    prayerTimes = null;
+    renderDay(currentDay);
+  }
+}
+
+function timeStrToMins(str) {
+  // "05:12" → 312
+  const [h, m] = str.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function renderPrayerSummary() {
+  if (!prayerTimes) return;
+  const el = document.getElementById('prayerSummary');
+  const show = ['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+  const names = {Fajr:'Sabah', Dhuhr:'Öğle', Asr:'İkindi', Maghrib:'Akşam', Isha:'Yatsı'};
+
+  el.style.display = 'grid';
+  el.innerHTML = show.map(k => `
+    <div class="prayer-item">
+      <div class="prayer-item-name">${names[k]}</div>
+      <div class="prayer-item-time">${prayerTimes[k]}</div>
+    </div>
+  `).join('');
+}
+
+// Bir program bloğuna hangi namazlar denk geliyor?
+function getPrayersInBlock(block) {
+  if (!prayerTimes) return [];
+  const [start, end] = block.timeRange;
+  const result = [];
+
+  for (const p of FIVE_PRAYERS) {
+    const pStart = timeStrToMins(prayerTimes[p.key]);
+    // Sonraki namazın başlangıcı = bu namazın bitiş penceresi
+    let pEnd;
+    if (p.nextKey === 'Fajr') {
+      // Yatsı → gece yarısına kadar (yaklaşık +90 dk) veya 23:59
+      pEnd = Math.min(pStart + 90, 23*60+59);
+    } else {
+      pEnd = timeStrToMins(prayerTimes[p.nextKey]);
+    }
+
+    // Namazın kılınabileceği pencere (okunuştan 15 dk sonra başlayalım — daha gerçekçi)
+    const windowStart = pStart + 5; // okunuştan 5 dk sonra
+    const windowEnd   = pEnd - 5;   // bitmeden 5 dk önce
+
+    // Bu pencere program bloğunun zaman aralığıyla kesişiyor mu?
+    const overlapStart = Math.max(windowStart, start);
+    const overlapEnd   = Math.min(windowEnd, end);
+
+    if (overlapEnd > overlapStart) {
+      result.push({
+        ...p,
+        time: prayerTimes[p.key],
+        endTime: formatMins(pEnd - 5),
+      });
+    }
+  }
+
+  return result;
+}
+
+function formatMins(mins) {
+  const h = Math.floor(mins / 60) % 24;
+  const m = mins % 60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+
+// İlçe veritabanı
+const DISTRICTS = {
+  Istanbul: ['Adalar','Arnavutköy','Ataşehir','Avcılar','Bağcılar','Bahçelievler','Bakırköy','Başakşehir','Bayrampaşa','Beşiktaş','Beykoz','Beylikdüzü','Beyoğlu','Büyükçekmece','Çatalca','Çekmeköy','Esenler','Esenyurt','Eyüpsultan','Fatih','Gaziosmanpaşa','Güngören','Kadıköy','Kağıthane','Kartal','Küçükçekmece','Maltepe','Pendik','Sancaktepe','Sarıyer','Şile','Silivri','Şişli','Sultanbeyli','Sultangazi','Tuzla','Ümraniye','Üsküdar','Zeytinburnu'],
+  Ankara: ['Akyurt','Altındağ','Ayaş','Bala','Beypazarı','Çamlıdere','Çankaya','Çubuk','Elmadağ','Etimesgut','Evren','Gölbaşı','Güdül','Haymana','Kalecik','Kazan','Keçiören','Kızılcahamam','Mamak','Nallıhan','Polatlı','Pursaklar','Sincan','Şereflikoçhisar','Yenimahalle'],
+  Izmir: ['Aliağa','Balçova','Bayındır','Bayraklı','Bergama','Beydağ','Bornova','Buca','Çeşme','Çiğli','Dikili','Foça','Gaziemir','Güzelbahçe','Karabağlar','Karaburun','Karşıyaka','Kemalpaşa','Kınık','Kiraz','Konak','Menderes','Menemen','Narlıdere','Ödemiş','Seferihisar','Selçuk','Tire','Torbalı','Urla'],
+  Bursa: ['Büyükorhan','Gemlik','Gürsu','Harmancık','İnegöl','İznik','Karacabey','Keles','Kestel','Mudanya','Mustafakemalpaşa','Nilüfer','Orhaneli','Orhangazi','Osmangazi','Yıldırım','Yenişehir'],
+  Antalya: ['Akseki','Aksu','Alanya','Demre','Döşemealtı','Elmalı','Finike','Gazipaşa','Gündoğmuş','İbradı','Kaş','Kemer','Kepez','Konyaaltı','Korkuteli','Kumluca','Manavgat','Muratpaşa','Serik'],
+  Adana: ['Aladağ','Ceyhan','Çukurova','Feke','İmamoğlu','Karaisalı','Karataş','Kozan','Pozantı','Saimbeyli','Sarıçam','Seyhan','Tufanbeyli','Yumurtalık','Yüreğir'],
+  Konya: ['Ahırlı','Akören','Akşehir','Altınekin','Beyşehir','Bozkır','Cihanbeyli','Çeltik','Çumra','Derbent','Derebucak','Doğanhisar','Emirgazi','Ereğli','Güneysınır','Hadim','Halkapınar','Hüyük','Ilgın','Kadınhanı','Karapınar','Karatay','Kulu','Meram','Sarayönü','Selçuklu','Seydişehir','Taşkent','Tuzlukçu','Yalıhüyük','Yunak'],
+  Gaziantep: ['Araban','İslahiye','Karkamış','Nizip','Nurdağı','Oğuzeli','Şahinbey','Şehitkamil','Yavuzeli'],
+  Kayseri: ['Akkışla','Bünyan','Develi','Felahiye','Hacılar','İncesu','Kocasinan','Melikgazi','Özvatan','Pınarbaşı','Sarıoğlan','Sarız','Talas','Tomarza','Yahyalı','Yeşilhisar'],
+  Mersin: ['Akdeniz','Anamur','Aydıncık','Bozyazı','Çamlıyayla','Erdemli','Gülnar','Mezitli','Mut','Silifke','Tarsus','Toroslar','Yenişehir'],
+  Diyarbakir: ['Bağlar','Bismil','Çermik','Çınar','Çüngüş','Dicle','Eğil','Ergani','Hani','Hazro','Kayapınar','Kocaköy','Kulp','Lice','Silvan','Sur','Yenişehir'],
+  Trabzon: ['Akçaabat','Araklı','Arsin','Beşikdüzü','Çarşıbaşı','Çaykara','Dernekpazarı','Düzköy','Hayrat','Köprübaşı','Maçka','Of','Ortahisar','Şalpazarı','Sürmene','Tonya','Vakfıkebir','Yomra'],
+  Samsun: ['Alaçam','Asarcık','Atakum','Ayvacık','Bafra','Canik','Çarşamba','Havza','İlkadım','Kavak','Ladik','Nokta','Ondokuzmayıs','Salıpazarı','Tekkeköy','Terme','Vezirköprü','Yakakent'],
+  Eskisehir: ['Alpu','Beylikova','Çifteler','Günyüzü','Han','İnönü','Mahmudiye','Mihalgazi','Mihalıççık','Odunpazarı','Sarıcakaya','Seyitgazi','Sivrihisar','Tepebaşı'],
+  Denizli: ['Acıpayam','Babadağ','Baklan','Bekilli','Beyağaç','Bozkurt','Buldan','Çal','Çameli','Çardak','Çivril','Güney','Honaz','Kale','Merkezefendi','Pamukkale','Sarayköy','Serinhisar','Tavas'],
+  Malatya: ['Akçadağ','Arapgir','Arguvan','Battalgazi','Darende','Doğanhisar','Doğanyol','Hekimhan','Kale','Kuluncak','Pütürge','Yazıhan','Yeşilyurt'],
+  Erzurum: ['Aşkale','Aziziye','Çat','Hınıs','Horasan','İspir','Karaçoban','Karayazı','Köprüköy','Narman','Oltu','Olur','Palandöken','Pasinler','Pazaryolu','Şenkaya','Tekman','Tortum','Uzundere','Yakutiye']
+};
+
+function onCitySelectChange() {
+  const city = document.getElementById('citySelect').value;
+  const distEl = document.getElementById('districtSelect');
+  distEl.innerHTML = '<option value="">— İlçe seçin (opsiyonel) —</option>';
+  if (city && DISTRICTS[city]) {
+    DISTRICTS[city].forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      distEl.appendChild(opt);
+    });
+    distEl.disabled = false;
+  } else {
+    distEl.disabled = true;
+    distEl.innerHTML = '<option value="">— Önce il seçin —</option>';
+  }
+  fetchPrayerTimes(city, '');
+}
+
+function onDistrictChange() {
+  const city = document.getElementById('citySelect').value;
+  const district = document.getElementById('districtSelect').value;
+  fetchPrayerTimes(city, district);
+}
+
+function setDay(day) {
+  currentDay = day;
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-day="${day}"]`).classList.add('active');
+  renderDay(day);
+}
+
+function renderDay(day) {
+  const isSport = SPORT_DAYS.includes(day);
+  const schedule = isSport ? S : R;
+  const tips = isSport ? SPORT_TIPS : REST_TIPS;
+
+  document.getElementById('badge-area').innerHTML = `
+    <div class="sport-badge ${isSport ? 'spor' : 'dinlenme'}">
+      ${isSport ? '💪' : '😌'} ${DAYS[day]} — ${isSport ? 'SPOR GÜNÜ' : 'DİNLENME GÜNÜ'}
+    </div>`;
+
+  document.getElementById('timeline').innerHTML = schedule.map((item, i) => {
+    const prayers = getPrayersInBlock(item);
+    const pillsHTML = prayers.length > 0 ? `
+      <div class="prayer-pills">
+        ${prayers.map(p => `
+          <div class="prayer-pill">
+            <span class="pill-icon">${p.icon}</span>
+            <span class="pill-name">${p.name}</span>
+            <span class="pill-sep">|</span>
+            <span class="pill-time">${p.time} → ${p.endTime}</span>
+          </div>
+        `).join('')}
+      </div>` : '';
+
+    return `
+    <div class="block cat-${item.cat}" style="animation-delay:${i*0.04}s">
+      <div class="block-dot"></div>
+      <div class="block-card">
+        <div class="block-header">
+          <div class="block-left">
+            <div class="block-time">${item.time}</div>
+            <div class="block-title">${item.title}</div>
+            <div class="block-desc">${item.desc}</div>
+          </div>
+          <div class="block-emoji">${item.emoji}</div>
+        </div>
+        ${pillsHTML}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('tips-area').innerHTML = `
+    <div class="tips">
+      <h3>Günün İpuçları</h3>
+      ${tips.map(t => `<div class="tip-item"><div class="tip-dot"></div><span>${t}</span></div>`).join('')}
+    </div>`;
+}
+
+// İlk yükleme
+const todayMap = ['paz','pzt','sal','car','per','cum','cmt'];
+currentDay = todayMap[new Date().getDay()];
+document.querySelector(`[data-day="${currentDay}"]`).classList.add('active');
+
+// İstanbul ile başlat
+fetchPrayerTimes('Istanbul', '');
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
+</body>
+</html>
